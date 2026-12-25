@@ -177,5 +177,5 @@ to the project file, and `mise run test-ios` expects the original one.
 
 ## License
 
-[MIT](LICENSE). The app icon and the launch images come from Flutter's project template: Copyright The Flutter Authors,
+[MIT](LICENSE). The launch images come from Flutter's project template: Copyright The Flutter Authors,
 [BSD 3-Clause](apps/mobile/ios/LICENSE-flutter-template.txt).
