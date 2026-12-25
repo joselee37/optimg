@@ -1,0 +1,16 @@
+name: optimg_core
+description: The code the phone app uses to talk to the PC, and a PC server for the tests.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  basic_utils: ^5.8.2
+  crypto: ^3.0.8
+  shelf: ^1.4.3
+  sqlite3: ^3.9.3
+
+dev_dependencies:
+  test: ^1.31.0

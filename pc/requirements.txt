@@ -1,0 +1,5 @@
+zeroconf==0.154.1
+segno==1.6.6
+ecdsa==0.19.2
+ifaddr==0.2.0
+six==1.17.0

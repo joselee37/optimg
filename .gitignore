@@ -1,0 +1,8 @@
+.superpowers/
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+.DS_Store
+pc/packages/
+__pycache__/
+pc/.venv/

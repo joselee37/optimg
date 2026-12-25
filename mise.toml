@@ -1,0 +1,88 @@
+min_version = "2026.10.0"
+
+[settings]
+lockfile = true
+
+[tools]
+flutter = "3.47.8"
+python = "3.13"
+ruff = "0.16.10"
+
+[tasks.bootstrap]
+description = "Install the dependencies"
+run = [
+  "flutter pub get",
+  "python -m venv --clear pc/.venv",
+  "pc/.venv/bin/python -m pip install -r pc/requirements-dev.txt",
+  "pc/.venv/bin/python pc/install.py",
+]
+
+[tasks.format]
+description = "Apply dart format and ruff format"
+run = ["dart format .", "ruff format pc"]
+
+[tasks.lint]
+description = "Check the format, then run flutter analyze and ruff"
+run = [
+  "git ls-files -z --cached --others --exclude-standard '*.dart' | while IFS= read -r -d '' f; do if [ -f \"$f\" ]; then printf '%s\\0' \"$f\"; fi; done | xargs -0 dart format --output=none --set-exit-if-changed",
+  "flutter analyze",
+  "ruff format --check pc",
+  "ruff check pc",
+]
+
+[tasks.test]
+description = "Run pytest for pc, then flutter test or dart test for each workspace member"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+failed=
+echo "== pc"
+pc/.venv/bin/python -m pytest pc/tests || failed+=" pc"
+for dir in packages/* apps/*; do
+  [ -d "$dir/test" ] || continue
+  if grep -q 'sdk: flutter' "$dir/pubspec.yaml"; then runner=flutter; else runner=dart; fi
+  echo "== $dir"
+  (cd "$dir" && "$runner" test) || failed+=" $dir"
+done
+[ -z "$failed" ] || { echo "Failed tests:$failed" >&2; exit 1; }
+'''
+
+[tasks.test-ios]
+description = "Run the Swift tests of the phone app on the simulator with this UDID; they replace all photos in its library"
+dir = "apps/mobile"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+device="${1:-}"
+[ -n "$device" ] || { echo "Run 'mise run test-ios <UDID>' with the UDID of a simulator kept for tests, because every photo in it is replaced: 'xcrun simctl list devices available' lists them." >&2; exit 2; }
+python=../../pc/.venv/bin/python
+[ -x "$python" ] || { echo "Python server: $python is missing. Run 'mise run bootstrap' first." >&2; exit 1; }
+pc="$(mktemp -d)"
+server=
+cleanup() {
+  if [ -n "$server" ]; then kill "$server" && wait "$server" || true; fi
+  rm -rf "$pc"
+}
+trap cleanup EXIT
+"$python" ../../pc/tests/serve.py --parent $$ --simulator "$pc" &
+server=$!
+until [ -f "$pc/qr.txt" ]; do
+  kill -0 "$server" 2>/dev/null ||
+    { echo "The Python server stopped while starting. If a package is missing, run 'mise run bootstrap' first." >&2; exit 1; }
+  sleep 0.2
+done
+xcrun simctl bootstatus "$device" -b
+flutter build ios --simulator --debug --config-only
+build="$PWD/build/ios-test"
+xcode() {
+  xcodebuild "$@" -quiet -workspace ios/Runner.xcworkspace -scheme Runner -destination "id=$device" \
+    -derivedDataPath "$build" -parallel-testing-enabled NO
+}
+xcode build-for-testing
+for app in Runner:today.superb.optimgMobile RunnerUITests-Runner:today.superb.optimgMobile.RunnerUITests.xctrunner; do
+  xcrun simctl install "$device" "$build/Build/Products/Debug-iphonesimulator/${app%%:*}.app"
+  xcrun simctl privacy "$device" grant photos "${app#*:}"
+done
+TEST_RUNNER_OPTIMG_TEST_PC="$pc" xcode test-without-building -only-testing:RunnerUITests/WholeAppTests
+xcode test-without-building -skip-testing:RunnerUITests/WholeAppTests
+'''

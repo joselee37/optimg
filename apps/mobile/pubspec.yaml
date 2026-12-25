@@ -1,0 +1,26 @@
+name: optimg_mobile
+description: iPhone app that keeps photo originals on a PC and smaller copies on the phone.
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  bonsoir: ^7.1.6
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  mobile_scanner: ^7.5.1
+  optimg_core:
+  sqlite3: ^3.9.3
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  crypto: ^3.0.8
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

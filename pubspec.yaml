@@ -1,0 +1,9 @@
+name: optimg_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - apps/mobile
+  - packages/optimg_core
