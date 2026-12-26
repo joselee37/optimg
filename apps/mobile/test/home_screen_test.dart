@@ -574,7 +574,7 @@ void main() {
         'Live Photo videos: Make smaller',
         "2 burst photos won't change.",
         'The originals will be deleted from this iPhone. The only copy will be on the PC, so make another copy.',
-        "If iCloud Photos is on, they'll also be deleted from iCloud and your other Apple devices.",
+        "If iCloud Photos is on, they'll also be deleted from iCloud and your other Apple devices. optimg hasn't been tested with it.",
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }

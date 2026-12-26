@@ -95,7 +95,8 @@ Before you tap [optimg], choose what happens to **[Live Photo videos]**:
 - **Don't change or delete files in the storage folder.** Edit a copy somewhere else. If two files look the same, such as
   `IMG_1.HEIC` and `IMG_1 (2).HEIC`, keep both: one may be damaged, and you may not see it when you open it.
 - **Smaller copies can't be reverted** to the photo before your edits, and the depth of portraits can't be changed.
-- **If iCloud Photos is on**, the originals are also deleted from iCloud and your other Apple devices.
+- **If iCloud Photos is on**, the originals are also deleted from iCloud and your other Apple devices. optimg hasn't been
+  tested with it, so only use [backup] unless you can accept that risk.
 - **Photos in the Hidden album aren't backed up.**
 - **Bursts are backed up but not changed.** They stay on the phone in full size.
 - **Everything stops when the PC sleeps.** optimg keeps a Windows PC awake while it works and for an hour after, but not if

@@ -501,7 +501,7 @@ class _StartQuestion extends StatelessWidget {
           'The originals will be deleted from this iPhone. The only copy will '
               'be on the PC, so make another copy.',
           "If iCloud Photos is on, they'll also be deleted from iCloud and "
-              'your other Apple devices.',
+              "your other Apple devices. optimg hasn't been tested with it.",
         ],
       ],
       yes: photos > 0 ? 'Optimize' : 'Add again',
