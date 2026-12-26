@@ -7,6 +7,8 @@ and saves them.
 The PC program is written in Python because many people know the language, and because it needs no program file of its own
 that Windows could refuse to start.
 
+See it work in a [video of 89 seconds](docs/demo.mp4).
+
 ## Set up
 
 Connect the phone and the PC to the same router. The iPhone app isn't in the App Store: you install it from a Mac, as
