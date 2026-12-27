@@ -31,6 +31,20 @@ This page keeps the decisions whose loss in a later change could destroy photos,
 - Copies aren't added to shared albums, where other people would see them.
 - Items are added 500 at a time, because 5,000 at once failed on an iPhone.
 
+## Reading photos on Android
+
+- Android removes the position from a photo it gives to an app, without an error. So originals are only read with
+  `setRequireOriginal`, which fails instead, and no backup starts without the permission `ACCESS_MEDIA_LOCATION`.
+- With "Select photos", Android gives a list that looks complete but isn't. It counts as no access.
+- `modifiedAt` is `GENERATION_MODIFIED`, not a time: the modification time counts seconds, and an edit can keep it.
+- MediaStore can start over and give the ids and generations of old photos to new ones. So an id contains the version of its
+  volume. Otherwise a new photo could look backed up.
+- MediaStore misses a change that keeps the size and the second. The app deletes nothing on Android. Before it may, the files
+  have to be read and compared again.
+- The record and the token are left out of Android's backup and of the transfer to another phone. The PC would take both phones
+  for one, and the record would describe the photos of the other.
+- The app targets API 36. From 37 on it can't find the PC without asking for `ACCESS_LOCAL_NETWORK`.
+
 ## Saving on the PC
 
 - Finished files are never overwritten, moved or deleted: each may be the only original. A name is first reserved with an

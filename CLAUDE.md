@@ -8,6 +8,8 @@ An iPhone app sends photo originals over Wi-Fi to a Python program on the user's
 smaller copies and deletes the originals from the phone. After that, the PC has the only originals, so a mistake here can
 destroy photos for good. When something isn't certain, keep the original.
 
+The Android app only backs up: it never changes or deletes anything in the photo library.
+
 ## Before you change anything
 
 - Read `docs/design.md`. It keeps the decisions that protect the photos. If you change one, change the page.
@@ -22,6 +24,8 @@ destroy photos for good. When something isn't certain, keep the original.
 - `packages/optimg_core/` doesn't depend on Flutter.
 - Tests use only photos they made themselves. Never change or delete a user's own photos, on a phone, a simulator or a PC.
 - `mise run test-ios <UDID>` replaces every photo in the simulator it is given. Use a simulator kept for tests.
+- `mise run test-android` borrows an emulator with `emu`, or uses the emulator whose serial it is given. Never give `adb` a
+  command without a serial: a real phone may be connected.
 - Run `mise run lint` and `mise run test` before a commit. Both must pass. `mise tasks` lists the other commands.
 
 ## Texts for users

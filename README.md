@@ -4,6 +4,8 @@ optimg keeps the originals of your iPhone photos on your own PC and leaves small
 to pay for cloud storage every month. The iPhone app sends the originals over Wi-Fi, and a Python program on the PC checks
 and saves them.
 
+There is also an app for Android 11 or later. It only saves the originals to the PC, and changes nothing on the phone.
+
 The PC program is written in Python because many people know the language, and because it needs no program file of its own
 that Windows could refuse to start.
 
@@ -11,8 +13,9 @@ See it work in a [video of 89 seconds](https://cdn.jsdelivr.net/gh/joselee37/opt
 
 ## Set up
 
-Connect the phone and the PC to the same router. The iPhone app isn't in the App Store: you install it from a Mac, as
-described in [Install the iPhone app](#install-the-iphone-app).
+Connect the phone and the PC to the same router. The apps aren't in the App Store or on Google Play: you install them from a
+computer, as described in [Install the iPhone app](#install-the-iphone-app) and
+[Install the Android app](#install-the-android-app).
 
 1. Install Python 3.11 or later from [python.org](https://www.python.org/downloads/). For Windows, the main button there
    downloads the Python install manager. If you use the standalone installer instead, let it add Python to your PATH.
@@ -48,9 +51,10 @@ described in [Install the iPhone app](#install-the-iphone-app).
      Allow an app through firewall > Change settings, and allow Python on private networks.
    - If Windows treats your home network as public, change it to private: Settings > Network & internet > Wi-Fi > your
      network.
-7. Open optimg on the iPhone and scan the QR code on the PC. Allow the camera and the local network, which the phone needs
-   to find the PC. If the QR code is cut off, make the window larger and press Enter for a new one.
-8. Allow access to all photos. optimg can't start with only some of them.
+7. Open optimg on the phone and scan the QR code on the PC. Allow the camera and, on an iPhone, the local network, which it
+   needs to find the PC. If the QR code is cut off, make the window larger and press Enter for a new one.
+8. Allow access to all photos. optimg can't start with only some of them. If Android doesn't ask again, tap [Open Settings]
+   and allow all photos and videos under Permissions.
 
 On macOS and Linux:
 
@@ -73,6 +77,8 @@ python -m optimg
 
 Open optimg on the phone too, and keep both open until it's done. If it stops, tap the same button again to continue. When
 you've finished, press Ctrl+C on the PC.
+
+On Android there is only [backup].
 
 1. **[backup]** saves the originals of your photos and videos to the PC. Nothing changes on the phone.
 2. **[optimg]** replaces the backed-up photos with smaller copies. Videos aren't made smaller. At the end, iPhone asks
@@ -99,7 +105,8 @@ Before you tap [optimg], choose what happens to **[Live Photo videos]**:
 - **Smaller copies can't be reverted** to the photo before your edits, and the depth of portraits can't be changed.
 - **If iCloud Photos is on**, the originals are also deleted from iCloud and your other Apple devices. optimg hasn't been
   tested with it, so only use [backup] unless you can accept that risk.
-- **Photos in the Hidden album aren't backed up.**
+- **Photos in the Hidden album aren't backed up.** On Android, the same goes for the trash, folders that other apps hide,
+  Samsung's Secure Folder, and photos that are only in the cloud.
 - **Bursts are backed up but not changed.** They stay on the phone in full size.
 - **Everything stops when the PC sleeps.** optimg keeps a Windows PC awake while it works and for an hour after, but not if
   you close the lid or choose Sleep. A laptop can also sleep on battery, so plug it in.
@@ -157,10 +164,34 @@ With a free Apple account, the app stops opening after 7 days. Run the last comm
 **Don't delete the app first**, and don't use `flutter install`, which deletes it: the app's record of your photos would be
 lost.
 
+## Install the Android app
+
+You need a Mac or a Linux computer and a phone with Android 11 or later.
+
+1. Set up the Android tools as described in
+   [Flutter's guide](https://docs.flutter.dev/platform-integration/android/setup).
+2. Install [mise](https://mise.jdx.dev/getting-started.html), which gets the other tools.
+3. Download this whole repository to the computer. Open a terminal in its folder and run `mise run bootstrap`.
+4. On the phone, turn on USB debugging in the developer options. Connect the phone to the computer and allow it.
+5. In the same terminal, install the app:
+
+   ```sh
+   cd apps/mobile
+   mise exec -- flutter run --release
+   ```
+
+   Once the app has opened, press q to end the command.
+
+Install later versions from the same computer. From another one, `flutter run` deletes the app first. Then you have to connect
+the phone again, and the PC takes it for a new one and saves everything again.
+
 ## What was tested
 
 optimg was tested with an iPhone 13 mini (iOS 18.7) and a Windows PC: about 1,900 photos and videos, saved as 2,493 files.
 Most of them were sent to an earlier version of the PC program; the present one took over the same storage folder.
+
+The Android app was tested on an emulator with Android 15 and with a Galaxy S26 (Android 17) and a Windows PC: 1,901 photos and
+videos, 15.9 GB. The files on both sides were the same.
 
 Not tested on real devices: losing Wi-Fi during a transfer, unplugging an external disk, sleep, macOS and Linux with a real
 iPhone, iCloud Photos turned on, and a Windows PC with Smart App Control turned on. If your PC has it on, run
@@ -170,6 +201,8 @@ iPhone, iCloud Photos turned on, and a Windows PC with Smart App Control turned 
 
 The tools work on macOS and Linux, and the iPhone app needs a Mac. Install [mise](https://mise.jdx.dev/getting-started.html),
 run `mise run bootstrap` once, and see the other commands with `mise tasks`.
+
+`mise run test-android` runs the Kotlin tests on an emulator. Give it the serial of one that you keep for tests.
 
 To keep your team out of your commits, don't choose it in Xcode. Write `DEVELOPMENT_TEAM = <your team ID>` in
 `apps/mobile/ios/Flutter/Signing.xcconfig`, which git ignores. Don't commit your own bundle identifier either: Xcode writes it

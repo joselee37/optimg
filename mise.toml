@@ -86,3 +86,63 @@ done
 TEST_RUNNER_OPTIMG_TEST_PC="$pc" xcode test-without-building -only-testing:RunnerUITests/WholeAppTests
 xcode test-without-building -skip-testing:RunnerUITests/WholeAppTests
 '''
+
+[tasks.test-android]
+description = "Run the Kotlin tests of the phone app on an emulator borrowed with emu, or on the one with this serial, kept for tests"
+dir = "apps/mobile"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+device="${1:-}"
+app=today.superb.optimg_mobile
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
+export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
+python=../../pc/.venv/bin/python
+[ -x "$python" ] || { echo "Python server: $python is missing. Run 'mise run bootstrap' first." >&2; exit 1; }
+pc="$(mktemp -d)"
+server=
+borrowed=
+cleanup() {
+  if [ -n "$server" ]; then kill "$server" && wait "$server" || true; fi
+  if [ -n "$borrowed" ]; then emu down optimg --platform android --owner $$ || true; fi
+  rm -rf "$pc"
+}
+trap cleanup EXIT
+flutter build apk --debug
+(cd android && ./gradlew -q app:assembleDebugAndroidTest)
+if [ -z "$device" ]; then
+  command -v emu >/dev/null || { echo "Give the serial of an emulator kept for tests: 'adb devices' lists them." >&2; exit 2; }
+  borrowed=1
+  emu up optimg --platform android --owner $$
+  device="$(emu serial optimg --platform android --owner $$)"
+fi
+[[ "$device" == emulator-* ]] || { echo "$device isn't an emulator." >&2; exit 2; }
+on_device() { adb -s "$device" "$@"; }
+install() {
+  on_device uninstall "$app" >/dev/null 2>&1 || true
+  on_device install -r build/app/outputs/flutter-apk/app-debug.apk
+  on_device install -r build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+}
+kotlin_tests() {
+  on_device shell am instrument -w "$@" "$app.test/androidx.test.runner.AndroidJUnitRunner" | tee "$pc/result.txt"
+  grep -q '^OK (' "$pc/result.txt"
+}
+install
+kotlin_tests -e class "$app.AccessTest"
+kotlin_tests -e class "$app.PhotoLibraryTest"
+install
+kotlin_tests -e class "$app.CameraTest"
+"$python" ../../pc/tests/serve.py --parent $$ "$pc" &
+server=$!
+until [ -f "$pc/qr.txt" ]; do
+  kill -0 "$server" 2>/dev/null ||
+    { echo "The Python server stopped while starting. If a package is missing, run 'mise run bootstrap' first." >&2; exit 1; }
+  sleep 0.2
+done
+qr="$(sed 's/host=127\.0\.0\.1/host=10.0.2.2/' "$pc/qr.txt" | base64 | tr -d '\n' | tr '+/' '-_')"
+kotlin_tests -e class "$app.WholeAppTest" -e qr "$qr"
+on_device exec-out cat "/sdcard/Android/data/$app/files/expected.txt" >"$pc/expected.txt"
+(cd "$pc/photos" && find . -type f -not -path './.optimg/*' -exec shasum -a 256 {} +) | cut -d ' ' -f 1 | sort >"$pc/saved.txt"
+[ -s "$pc/expected.txt" ] && diff "$pc/expected.txt" "$pc/saved.txt"
+echo "The PC has exactly the originals of the phone: $(wc -l <"$pc/saved.txt" | tr -d ' ') files."
+'''

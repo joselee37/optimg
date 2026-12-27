@@ -11,6 +11,7 @@ import 'package:optimg_mobile/main.dart';
 import 'package:optimg_mobile/messages.dart';
 import 'package:optimg_mobile/optimize.dart';
 import 'package:optimg_mobile/pc_connection.dart';
+import 'package:optimg_mobile/phone.dart';
 import 'package:optimg_mobile/phone_record.dart';
 import 'package:optimg_mobile/photos.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException, sqlite3;
@@ -378,6 +379,23 @@ void main() {
         expect(enabled(tester, 'backup'), isTrue);
       },
     );
+
+    testWidgets('shows how much of a large file was sent until it is saved', (
+      tester,
+    ) async {
+      photos = _LargePhotos(photos.folder);
+      final slow = _SlowPc();
+      connection = FakeConnection(slow)..paired = connection.paired;
+      putPhotos(1);
+      await launch(tester);
+      await tapText(tester, 'backup');
+      expect(find.text('0 / 1'), findsOneWidget);
+      expect(find.text('This file: 0 MB of 7.0 GB'), findsOneWidget);
+      slow.saved.complete();
+      await wait(tester);
+      expect(find.textContaining('This file'), findsNothing);
+      expect(find.text('Saved 1 item to the PC.'), findsOneWidget);
+    });
 
     testWidgets('shows what it is doing before the first number arrives', (
       tester,
@@ -1144,6 +1162,76 @@ void main() {
     });
   });
 
+  group('on Android', () {
+    setUp(() => isAndroid = true);
+    tearDown(() => isAndroid = false);
+
+    testWidgets('there is only [backup]', (tester) async {
+      putPhotos(2);
+      await launch(tester);
+      expect(button('optimg'), findsNothing);
+      expect(find.text('Live Photo videos'), findsNothing);
+      await tapText(tester, 'backup');
+      expect(find.text('Saved 2 items to the PC.'), findsOneWidget);
+    });
+
+    testWidgets('no text on the screens names an iPhone or its settings', (
+      tester,
+    ) async {
+      final iPhoneOnly = find.textContaining(
+        RegExp('iPhone|iCloud|Local Network|Recently Deleted|Live Photo'),
+      );
+      photos.fullAccess = false;
+      await launch(tester);
+      expect(
+        find.text('optimg needs access to all your photos and videos.'),
+        findsOneWidget,
+      );
+      expect(iPhoneOnly, findsNothing);
+
+      photos.fullAccess = true;
+      putPhotos(3);
+      photos.failures
+        ..['files p0'] = PhotoUnavailable()
+        ..['files p1'] = PlatformException(code: 'ENOSPC')
+        ..['files p2'] = PlatformException(code: 'IOException');
+      await launch(tester);
+      await tapText(tester, 'backup');
+      expect(find.text('Changed or deleted: 1'), findsOneWidget);
+      expect(find.text('Not enough space on this phone: 1'), findsOneWidget);
+      expect(find.text('Not readable on this phone: 1'), findsOneWidget);
+      expect(iPhoneOnly, findsNothing);
+
+      connection
+        ..paired = null
+        ..pairWait = Completer();
+      await launch(tester);
+      await tapText(tester, 'Camera');
+      expect(find.text('Connecting…'), findsOneWidget);
+      connection.pairWait!.complete();
+      await wait(tester);
+    });
+
+    test('errors have texts for this phone', () {
+      List<String> lines(Object error) => errorMessage(error).lines;
+      expect(lines(PcUnreachable()), [
+        "Can't find the PC. Open optimg there and use the same Wi-Fi.",
+      ]);
+      expect(lines(PcNotTrusted()), [
+        "This phone and the PC don't recognize each other. Scan the QR code on "
+            'the PC.',
+      ]);
+      for (final code in ['ENOSPC', 'SQLite 13']) {
+        final error = code == 'ENOSPC'
+            ? PlatformException(code: code)
+            : SqliteException(extendedResultCode: 13, message: 'full');
+        expect(lines(error), [
+          'This phone is out of space. Free up some space.',
+        ]);
+      }
+    });
+  });
+
   testWidgets("Flutter's own names are English in any language of the phone", (
     tester,
   ) async {
@@ -1164,6 +1252,13 @@ void main() {
     expect(lines(2), [
       "The PC doesn't have a good copy of 2 items, so they weren't replaced. Tap backup to save them again.",
     ]);
+  });
+
+  test('only large files have their own progress', () {
+    expect(fileProgress(50000000, 99999999), isNull);
+    expect(fileProgress(0, 100000000), 'This file: 0 MB of 100 MB');
+    expect(fileProgress(999999999, 7010000000), 'This file: 999 MB of 7.0 GB');
+    expect(fileProgress(3290000000, 7010000000), 'This file: 3.2 GB of 7.0 GB');
   });
 
   test('ignores barcodes that are not QR codes', () {
@@ -1199,6 +1294,27 @@ void main() {
     await tapText(tester, 'Camera');
     expect(find.text('Scan again'), findsOneWidget);
   });
+}
+
+class _LargePhotos extends FakePhotos {
+  _LargePhotos(super.folder);
+
+  @override
+  Future<ExportedFile> export(String id, PhotoFileKind kind) async {
+    final file = await super.export(id, kind);
+    return ExportedFile(path: file.path, sha256: file.sha256, size: 7010000000);
+  }
+}
+
+class _SlowPc extends FakePc {
+  final saved = Completer<void>();
+
+  @override
+  Future<void> send(FileInfo info, Stream<List<int>> Function() open) async {
+    await open().drain<void>();
+    await saved.future;
+    await super.send(info, open);
+  }
 }
 
 class _SlowPhotos extends FakePhotos {
