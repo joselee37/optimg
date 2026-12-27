@@ -190,7 +190,8 @@ PC takes the phone for a new one and saves everything again.
 optimg was tested with an iPhone 13 mini (iOS 18.7) and a Windows PC: about 1,900 photos and videos, saved as 2,493 files.
 Most of them were sent to an earlier version of the PC program; the present one took over the same storage folder.
 
-The Android app was tested only on an emulator with Android 15, not on a real phone.
+The Android app was tested on an emulator with Android 15 and with a Galaxy S26 (Android 17) and a Windows PC: 1,901 photos and
+videos, 15.9 GB. The files on both sides were the same.
 
 Not tested on real devices: losing Wi-Fi during a transfer, unplugging an external disk, sleep, macOS and Linux with a real
 iPhone, iCloud Photos turned on, and a Windows PC with Smart App Control turned on. If your PC has it on, run
