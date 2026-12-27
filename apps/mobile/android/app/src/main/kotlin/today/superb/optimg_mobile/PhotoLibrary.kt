@@ -29,7 +29,6 @@ class PhotoLibrary(
 ) {
     init {
         temporary.deleteRecursively()
-        temporary.mkdirs()
     }
 
     fun hasFullAccess(): Boolean =
@@ -80,12 +79,16 @@ class PhotoLibrary(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             options.putBoolean(MediaStore.EXTRA_ACCEPT_ORIGINAL_MEDIA_FORMAT, true)
         }
+        val source = try {
+            context.contentResolver.openTypedAssetFileDescriptor(original, "*/*", options)
+        } catch (_: FileNotFoundException) {
+            null
+        } ?: throw PhotoUnavailable()
         val copy = File(temporary, UUID.randomUUID().toString())
         val hash = MessageDigest.getInstance("SHA-256")
         try {
-            val source = context.contentResolver.openTypedAssetFileDescriptor(original, "*/*", options)
-                ?: throw PhotoUnavailable()
             source.createInputStream().use { input ->
+                temporary.mkdirs()
                 copy.outputStream().use { output ->
                     val buffer = ByteArray(1 shl 20)
                     while (true) {
@@ -98,7 +101,7 @@ class PhotoLibrary(
             }
         } catch (error: Exception) {
             copy.delete()
-            throw if (error is FileNotFoundException) PhotoUnavailable() else error
+            throw error
         }
         return ExportedFile(copy.path, hash.digest().joinToString("") { "%02x".format(it) }, copy.length())
     }

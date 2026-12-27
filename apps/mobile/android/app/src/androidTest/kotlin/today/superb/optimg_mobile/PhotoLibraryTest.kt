@@ -163,7 +163,27 @@ class PhotoLibraryTest {
     }
 
     @Test
+    fun exportsGoOnAfterAndroidEmptiedTheCache() {
+        fixtures.put("cache.jpg", fixtures.photo())
+        val id = find("cache.jpg").id
+        library.export(id, PhotoFileKind.photo)
+        temporary.deleteRecursively()
+        library.export(id, PhotoFileKind.photo)
+    }
+
+    @Test
+    fun aPhotoIsNotCalledUnavailableIfOnlyItsCopyFails() {
+        fixtures.put("copy.jpg", fixtures.photo())
+        val id = find("copy.jpg").id
+        temporary.deleteRecursively()
+        temporary.writeText("in the way")
+        val error = assertThrows(IOException::class.java) { library.export(id, PhotoFileKind.photo) }
+        assertTrue(error.cause is ErrnoException)
+    }
+
+    @Test
     fun filesOfAnEarlierRunAreDeleted() {
+        temporary.mkdirs()
         File(temporary, "left").writeText("left")
         PhotoLibrary(fixtures.context, temporary)
         assertEquals(emptyList<String>(), temporary.list().orEmpty().toList())
