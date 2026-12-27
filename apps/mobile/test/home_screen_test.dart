@@ -65,7 +65,9 @@ void main() {
 
   Future<void> wait(WidgetTester tester) async {
     for (var i = 0; i < 30; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
