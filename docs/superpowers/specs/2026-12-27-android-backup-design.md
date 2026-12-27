@@ -43,6 +43,10 @@ the original, the photo is skipped and counted. A changed file is never saved as
 `GENERATION_MODIFIED`, a number that MediaStore raises with every change. It is read in `list`, before the export: a photo that
 changes meanwhile is looked at again next time.
 
+MediaStore itself only looks at a file's size and its time in seconds. It misses a change that keeps both, for example two edits
+within one second that give files of the same size. That is acceptable while nothing is deleted. Before originals may be
+deleted on Android, their files have to be read and compared again.
+
 **Ids.** MediaStore can start over, and then its ids and generations may belong to other photos. So an id is
 `<volume>/<version of the volume>/<number>`. After a new start every photo has a new id and is read again. Files that the PC
 already has aren't sent again.
