@@ -105,8 +105,8 @@ Before you tap [optimg], choose what happens to **[Live Photo videos]**:
 - **Smaller copies can't be reverted** to the photo before your edits, and the depth of portraits can't be changed.
 - **If iCloud Photos is on**, the originals are also deleted from iCloud and your other Apple devices. optimg hasn't been
   tested with it, so only use [backup] unless you can accept that risk.
-- **Photos in the Hidden album aren't backed up.** On Android, the same goes for the trash, Samsung's Secure Folder, and photos
-  that are only in the cloud.
+- **Photos in the Hidden album aren't backed up.** On Android, the same goes for the trash, folders that other apps hide,
+  Samsung's Secure Folder, and photos that are only in the cloud.
 - **Bursts are backed up but not changed.** They stay on the phone in full size.
 - **Everything stops when the PC sleeps.** optimg keeps a Windows PC awake while it works and for an hour after, but not if
   you close the lid or choose Sleep. A laptop can also sleep on battery, so plug it in.
@@ -182,8 +182,8 @@ You need a Mac or a Linux computer and a phone with Android 11 or later.
 
    Once the app has opened, press q to end the command.
 
-Install later versions from the same computer. Android refuses an app from another one until you delete the first, and then the
-PC takes the phone for a new one and saves everything again.
+Install later versions from the same computer. From another one, `flutter run` deletes the app first. Then you have to connect
+the phone again, and the PC takes it for a new one and saves everything again.
 
 ## What was tested
 
