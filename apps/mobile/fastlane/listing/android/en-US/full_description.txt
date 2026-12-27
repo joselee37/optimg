@@ -1,0 +1,25 @@
+optimg copies the originals of your photos and videos from your phone to your own PC, over your own Wi-Fi. There is no cloud, no account and no monthly payment.
+
+WHAT YOU NEED
+You need a Windows, Mac or Linux PC on the same network, with Python and the free optimg program. The app does nothing without it. The steps are at https://github.com/joselee37/optimg
+
+HOW IT WORKS
+1. Start optimg on the PC and scan its QR code with the phone.
+2. Allow access to all photos and videos.
+3. Tap [backup] and keep the app open until it's done.
+
+The next time, only new and changed photos are sent. If the connection breaks, tap [backup] again to continue.
+
+ORIGINALS, UNCHANGED
+- Every file is saved exactly as it is on the phone, with its date, its location and the video of a motion photo.
+- The PC checks each file after it arrives.
+- The app never changes or deletes anything on your phone.
+
+PRIVATE
+- Your photos go only to the PC you connected, over an encrypted connection.
+- The code is open: https://github.com/joselee37/optimg
+
+GOOD TO KNOW
+- optimg needs access to all photos and videos. It can't start with only some of them.
+- Photos in the trash, in Secure Folder, in hidden folders or only in the cloud aren't backed up.
+- A single copy isn't enough. Copy the storage folder to a second disk too.
