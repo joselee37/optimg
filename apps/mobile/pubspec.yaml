@@ -1,5 +1,5 @@
 name: optimg_mobile
-description: iPhone app that keeps photo originals on a PC and smaller copies on the phone.
+description: Phone app that keeps photo originals on a PC and, on an iPhone, smaller copies on the phone.
 publish_to: none
 version: 1.0.0+1
 resolution: workspace

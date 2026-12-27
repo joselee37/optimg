@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'backup.dart';
 import 'optimize.dart';
 import 'pc_connection.dart';
+import 'phone.dart';
 
 class Message {
   const Message(this.lines, {this.code, this.pairAgain = false});
@@ -46,18 +47,23 @@ class MessageView extends StatelessWidget {
   );
 }
 
+String get _phone => isAndroid ? 'phone' : 'iPhone';
+
 String number(int n) =>
     '$n'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
 
 String counted(int n, String noun) => '${number(n)} $noun${n == 1 ? '' : 's'}';
 
 Message errorMessage(Object error) => switch (error) {
+  PcUnreachable() when isAndroid => const Message([
+    "Can't find the PC. Open optimg there and use the same Wi-Fi.",
+  ]),
   PcUnreachable() => const Message([
     "Can't find the PC. Open optimg there, use the same Wi-Fi, and allow "
         'Local Network for optimg in Settings.',
   ]),
-  PcNotTrusted() => const Message([
-    "This iPhone and the PC don't recognize each other. Scan the QR code on "
+  PcNotTrusted() => Message([
+    "This $_phone and the PC don't recognize each other. Scan the QR code on "
         'the PC.',
   ], pairAgain: true),
   PairingRefused() => const Message([
@@ -72,6 +78,9 @@ Message errorMessage(Object error) => switch (error) {
   UnexpectedStatus() => const Message([
     'An error occurred on the PC. Restart optimg there.',
   ]),
+  _ when _isPhoneFull(error) && isAndroid => const Message([
+    'This phone is out of space. Free up some space.',
+  ]),
   _ when _isPhoneFull(error) => const Message([
     'This iPhone is out of space. Empty Recently Deleted in Photos.',
   ]),
@@ -82,6 +91,7 @@ bool _isPhoneFull(Object error) => const {
   'PHPhotosErrorDomain 3305',
   'NSCocoaErrorDomain 640',
   'NSPOSIXErrorDomain 28',
+  'ENOSPC',
   'SQLite 13',
 }.contains(_codeOf(error));
 
@@ -115,9 +125,10 @@ Message backupMessage(BackupResult result) {
 }
 
 String _reason(SkipReason reason) => switch (reason) {
+  SkipReason.unavailable when isAndroid => 'Changed or deleted',
   SkipReason.unavailable => 'Changed or not downloaded from iCloud',
-  SkipReason.phoneFull => 'Not enough space on this iPhone',
-  SkipReason.unreadable => 'Not readable on this iPhone',
+  SkipReason.phoneFull => 'Not enough space on this $_phone',
+  SkipReason.unreadable => 'Not readable on this $_phone',
   SkipReason.contentMismatch => 'Changed while being sent',
   SkipReason.pcError => 'Error on the PC',
 };

@@ -178,7 +178,7 @@ Future<T> _read<T>(Future<T> Function() step) async {
     final reason = switch (e) {
       PhotoUnavailable() => SkipReason.unavailable,
       PlatformException(
-        code: 'NSCocoaErrorDomain 640' || 'NSPOSIXErrorDomain 28',
+        code: 'NSCocoaErrorDomain 640' || 'NSPOSIXErrorDomain 28' || 'ENOSPC',
       ) =>
         SkipReason.phoneFull,
       _ => SkipReason.unreadable,

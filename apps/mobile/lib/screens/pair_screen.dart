@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../messages.dart';
 import '../pc_connection.dart';
+import '../phone.dart';
 
 typedef Scanner = Widget Function(void Function(String text) onScan);
 
@@ -72,8 +73,11 @@ class _PairScreenState extends State<PairScreen> {
                 ),
               ] else if (_pairing) ...[
                 const Center(child: CircularProgressIndicator()),
-                const Text(
-                  'Connecting… If iPhone asks about local networks, tap Allow.',
+                Text(
+                  isAndroid
+                      ? 'Connecting…'
+                      : 'Connecting… If iPhone asks about local networks, tap '
+                            'Allow.',
                 ),
               ] else
                 AspectRatio(aspectRatio: 1, child: widget.scanner(_pair)),

@@ -7,6 +7,7 @@ import '../backup.dart';
 import '../messages.dart';
 import '../optimize.dart';
 import '../pc_connection.dart';
+import '../phone.dart';
 import '../phone_record.dart';
 import '../photos.dart';
 import 'pair_screen.dart';
@@ -336,7 +337,11 @@ class _HomeScreenState extends State<HomeScreen> {
               if (run != null) _Progress(run, onStop: () => setState(run.stop)),
               if (_settling) const Text('Checking the last run…'),
               if (!_hasAccess) ...[
-                const Text('optimg needs access to all your photos.'),
+                Text(
+                  isAndroid
+                      ? 'optimg needs access to all your photos and videos.'
+                      : 'optimg needs access to all your photos.',
+                ),
                 FilledButton.tonal(
                   onPressed: widget.openSettings,
                   child: const Text('Open Settings'),
@@ -355,18 +360,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 effect: 'Saves the originals to the PC.',
                 onPressed: _canStart ? () => _start(_backUp) : null,
               ),
-              _Action(
-                name: _pendingDeletion ? 'Delete originals' : 'optimg',
-                effect: _pendingDeletion
-                    ? 'Deletes the replaced originals from this iPhone.'
-                    : 'Replaces backed-up photos on this iPhone with smaller '
-                          'copies.',
-                onPressed: _canStart ? () => _start(_optimize) : null,
-              ),
-              _LiveVideoChoice(
-                _liveVideo,
-                onChanged: run == null ? _chooseLiveVideo : null,
-              ),
+              if (!isAndroid) ...[
+                _Action(
+                  name: _pendingDeletion ? 'Delete originals' : 'optimg',
+                  effect: _pendingDeletion
+                      ? 'Deletes the replaced originals from this iPhone.'
+                      : 'Replaces backed-up photos on this iPhone with smaller '
+                            'copies.',
+                  onPressed: _canStart ? () => _start(_optimize) : null,
+                ),
+                _LiveVideoChoice(
+                  _liveVideo,
+                  onChanged: run == null ? _chooseLiveVideo : null,
+                ),
+              ],
             ],
           ),
         ),
