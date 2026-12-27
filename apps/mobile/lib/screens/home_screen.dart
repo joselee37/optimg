@@ -19,6 +19,7 @@ const _checkingPhotos = 'Checking photos…';
 class _Run {
   String step = 'Looking for the PC…';
   int? done, total;
+  String? file;
 
   PcClient? pc;
   bool stopping = false;
@@ -38,6 +39,7 @@ class _Run {
     this.step = step;
     this.done = done;
     this.total = total;
+    file = null;
   }
 }
 
@@ -196,11 +198,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<Message?> _backUp(_Run run) async {
     _show(run, _checkingPhotos);
-    final result = await Backup(
-      widget.photos,
-      run.pc!,
-      widget.record,
-    ).run(onProgress: (done, total) => _show(run, 'Backing up…', done, total));
+    final result = await Backup(widget.photos, run.pc!, widget.record).run(
+      onProgress: (done, total) => _show(run, 'Backing up…', done, total),
+      onSending: (sent, size) {
+        final file = fileProgress(sent, size);
+        if (mounted && file != run.file) setState(() => run.file = file);
+      },
+    );
     return backupMessage(result);
   }
 
@@ -418,7 +422,7 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _Run(:step, :done, :total, :stopping) = run;
+    final _Run(:step, :done, :total, :file, :stopping) = run;
     final hasNumbers = !stopping && total != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -435,6 +439,7 @@ class _Progress extends StatelessWidget {
           value: hasNumbers && total > 0 ? done! / total : null,
         ),
         if (hasNumbers) Text('${number(done!)} / ${number(total)}'),
+        if (hasNumbers && file != null) Text(file),
         const Text("Keep optimg open until it's done."),
         if (!stopping)
           OutlinedButton(onPressed: onStop, child: const Text('Stop')),

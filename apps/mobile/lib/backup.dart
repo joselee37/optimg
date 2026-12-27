@@ -50,6 +50,7 @@ class Backup {
 
   Future<BackupResult> run({
     void Function(int done, int total)? onProgress,
+    void Function(int sent, int size)? onSending,
   }) async {
     if (!await settle(_photos, _record)) throw PhotoAccessMissing();
     final copied = _record.copied();
@@ -66,7 +67,11 @@ class Backup {
       void skip(SkipReason reason, Object error) =>
           skipped.add(SkippedPhoto(photo.id, reason, error));
       try {
-        await _backUp(photo, keepRecord: waiting.contains(photo.id))
+        await _backUp(
+              photo,
+              keepRecord: waiting.contains(photo.id),
+              onSending: onSending,
+            )
             ? saved++
             : alreadyThere++;
         unexpected = 0;
@@ -102,7 +107,11 @@ class Backup {
     return missing;
   }
 
-  Future<bool> _backUp(PhonePhoto photo, {required bool keepRecord}) async {
+  Future<bool> _backUp(
+    PhonePhoto photo, {
+    required bool keepRecord,
+    void Function(int sent, int size)? onSending,
+  }) async {
     final exported = <ExportedFile>[];
     try {
       final files = await _read(() => _photos.files(photo.id));
@@ -130,7 +139,13 @@ class Backup {
             size: file.size,
             takenAt: photo.takenAt,
           ),
-          File(file.path).openRead,
+          () {
+            var sent = 0;
+            return File(file.path).openRead().map((chunk) {
+              onSending?.call(sent += chunk.length, file.size);
+              return chunk;
+            });
+          },
         );
         statuses[file.sha256] = FileStatus.stored;
         sent = true;

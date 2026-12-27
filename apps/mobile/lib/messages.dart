@@ -54,6 +54,14 @@ String number(int n) =>
 
 String counted(int n, String noun) => '${number(n)} $noun${n == 1 ? '' : 's'}';
 
+const _largeFile = 100000000;
+
+String? fileProgress(int sent, int size) =>
+    size < _largeFile ? null : 'This file: ${_bytes(sent)} of ${_bytes(size)}';
+
+String _bytes(int n) =>
+    n < 1000000000 ? '${n ~/ 1000000} MB' : '${(n ~/ 100000000) / 10} GB';
+
 Message errorMessage(Object error) => switch (error) {
   PcUnreachable() when isAndroid => const Message([
     "Can't find the PC. Open optimg there and use the same Wi-Fi.",

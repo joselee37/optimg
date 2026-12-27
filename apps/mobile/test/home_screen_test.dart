@@ -380,6 +380,23 @@ void main() {
       },
     );
 
+    testWidgets('shows how much of a large file was sent until it is saved', (
+      tester,
+    ) async {
+      photos = _LargePhotos(photos.folder);
+      final slow = _SlowPc();
+      connection = FakeConnection(slow)..paired = connection.paired;
+      putPhotos(1);
+      await launch(tester);
+      await tapText(tester, 'backup');
+      expect(find.text('0 / 1'), findsOneWidget);
+      expect(find.text('This file: 0 MB of 7.0 GB'), findsOneWidget);
+      slow.saved.complete();
+      await wait(tester);
+      expect(find.textContaining('This file'), findsNothing);
+      expect(find.text('Saved 1 item to the PC.'), findsOneWidget);
+    });
+
     testWidgets('shows what it is doing before the first number arrives', (
       tester,
     ) async {
@@ -1237,6 +1254,13 @@ void main() {
     ]);
   });
 
+  test('only large files have their own progress', () {
+    expect(fileProgress(50000000, 99999999), isNull);
+    expect(fileProgress(0, 100000000), 'This file: 0 MB of 100 MB');
+    expect(fileProgress(999999999, 7010000000), 'This file: 999 MB of 7.0 GB');
+    expect(fileProgress(3290000000, 7010000000), 'This file: 3.2 GB of 7.0 GB');
+  });
+
   test('ignores barcodes that are not QR codes', () {
     const product = Barcode(format: BarcodeFormat.ean13, rawValue: '880');
     const qr = Barcode(format: BarcodeFormat.qrCode, rawValue: 'optimg');
@@ -1270,6 +1294,27 @@ void main() {
     await tapText(tester, 'Camera');
     expect(find.text('Scan again'), findsOneWidget);
   });
+}
+
+class _LargePhotos extends FakePhotos {
+  _LargePhotos(super.folder);
+
+  @override
+  Future<ExportedFile> export(String id, PhotoFileKind kind) async {
+    final file = await super.export(id, kind);
+    return ExportedFile(path: file.path, sha256: file.sha256, size: 7010000000);
+  }
+}
+
+class _SlowPc extends FakePc {
+  final saved = Completer<void>();
+
+  @override
+  Future<void> send(FileInfo info, Stream<List<int>> Function() open) async {
+    await open().drain<void>();
+    await saved.future;
+    await super.send(info, open);
+  }
 }
 
 class _SlowPhotos extends FakePhotos {

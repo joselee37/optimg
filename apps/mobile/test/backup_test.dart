@@ -76,6 +76,7 @@ void main() {
 
   Future<BackupResult> backUp({
     void Function(int done, int total)? onProgress,
+    void Function(int sent, int size)? onSending,
   }) async {
     photos.calls.clear();
     try {
@@ -84,6 +85,7 @@ void main() {
           expect(exported(), isEmpty);
           onProgress?.call(done, total);
         },
+        onSending: onSending,
       );
     } finally {
       expect(exported(), isEmpty);
@@ -117,6 +119,22 @@ void main() {
     for (final content in photos.item(id).files.values)
       '${sha256.convert(utf8.encode(content))}',
   ];
+
+  test('tells how much of each file was sent', () async {
+    photos
+      ..put('a', {_photo: 'A' * 300000})
+      ..put('b', {_photo: 'B'});
+    final sending = <(int, int)>[];
+    await backUp(onSending: (sent, size) => sending.add((sent, size)));
+    final first = [
+      for (final (sent, size) in sending)
+        if (size == 300000) sent,
+    ];
+    expect(first.length, greaterThan(2));
+    expect(first, [...first]..sort());
+    expect(first.last, 300000);
+    expect(sending.last, (1, 1));
+  });
 
   test(
     'saves everything the first time and exports nothing the second time',
