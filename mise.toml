@@ -94,7 +94,8 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 device="${1:-}"
-app=today.superb.optimg_mobile
+app=today.superb.optimg
+tests=today.superb.optimg_mobile
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
 python=../../pc/.venv/bin/python
@@ -128,10 +129,10 @@ kotlin_tests() {
   grep -q '^OK (' "$pc/result.txt"
 }
 install
-kotlin_tests -e class "$app.AccessTest"
-kotlin_tests -e class "$app.PhotoLibraryTest"
+kotlin_tests -e class "$tests.AccessTest"
+kotlin_tests -e class "$tests.PhotoLibraryTest"
 install
-kotlin_tests -e class "$app.CameraTest"
+kotlin_tests -e class "$tests.CameraTest"
 "$python" ../../pc/tests/serve.py --parent $$ "$pc" &
 server=$!
 until [ -f "$pc/qr.txt" ]; do
@@ -140,7 +141,7 @@ until [ -f "$pc/qr.txt" ]; do
   sleep 0.2
 done
 qr="$(sed 's/host=127\.0\.0\.1/host=10.0.2.2/' "$pc/qr.txt" | base64 | tr -d '\n' | tr '+/' '-_')"
-kotlin_tests -e class "$app.WholeAppTest" -e qr "$qr"
+kotlin_tests -e class "$tests.WholeAppTest" -e qr "$qr"
 on_device exec-out cat "/sdcard/Android/data/$app/files/expected.txt" >"$pc/expected.txt"
 (cd "$pc/photos" && find . -type f -not -path './.optimg/*' -exec shasum -a 256 {} +) | cut -d ' ' -f 1 | sort >"$pc/saved.txt"
 [ -s "$pc/expected.txt" ] && diff "$pc/expected.txt" "$pc/saved.txt"
