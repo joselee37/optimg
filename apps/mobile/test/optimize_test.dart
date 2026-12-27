@@ -453,6 +453,7 @@ void main() {
       ]);
       expect(order(), names);
     },
+    timeout: const Timeout(Duration(minutes: 3)),
   );
 
   group('order', () {

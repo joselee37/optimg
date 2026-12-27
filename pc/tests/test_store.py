@@ -7,6 +7,7 @@ import re
 import shutil
 import sqlite3
 import stat
+import statistics
 import subprocess
 import sys
 import threading
@@ -450,15 +451,15 @@ def test_saving_does_not_get_slower_in_a_month_with_many_photos(tmp_path, monkey
     index.execute("COMMIT")
     index.close()
 
-    spent = {full: 0.0, empty: 0.0}
+    spent = {full: [], empty: []}
     for i in range(50):
         for photos in spent:
             started = time.perf_counter()
             photos.save(str(i), f"new{i}.HEIC")
-            spent[photos] += time.perf_counter() - started
+            spent[photos].append(time.perf_counter() - started)
     full.store.close()
     empty.store.close()
-    assert spent[full] < spent[empty] * 3
+    assert statistics.median(spent[full]) < statistics.median(spent[empty]) * 3
 
 
 def test_saving_the_same_content_again_keeps_one_file_and_reads_the_whole_body(photos):

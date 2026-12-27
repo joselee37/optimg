@@ -23,6 +23,7 @@ run = ["dart format .", "ruff format pc"]
 
 [tasks.lint]
 description = "Check the format, then run flutter analyze and ruff"
+shell = "bash -c"
 run = [
   "git ls-files -z --cached --others --exclude-standard '*.dart' | while IFS= read -r -d '' f; do if [ -f \"$f\" ]; then printf '%s\\0' \"$f\"; fi; done | xargs -0 dart format --output=none --set-exit-if-changed",
   "flutter analyze",
