@@ -131,6 +131,7 @@ install
 kotlin_tests -e class "$app.AccessTest"
 kotlin_tests -e class "$app.PhotoLibraryTest"
 install
+kotlin_tests -e class "$app.CameraTest"
 "$python" ../../pc/tests/serve.py --parent $$ "$pc" &
 server=$!
 until [ -f "$pc/qr.txt" ]; do

@@ -41,16 +41,49 @@ String? qrText(BarcodeCapture capture) => capture.barcodes
     .firstOrNull
     ?.rawValue;
 
-class _Camera extends StatelessWidget {
+class _Camera extends StatefulWidget {
   const _Camera(this.onScan, {required this.openSettings});
 
   final void Function(String text) onScan;
   final Future<void> Function() openSettings;
 
   @override
+  State<_Camera> createState() => _CameraState();
+}
+
+class _CameraState extends State<_Camera> {
+  late final AppLifecycleListener _lifecycle;
+  bool _inSettings = false;
+  int _starts = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (!_inSettings) return;
+        _inSettings = false;
+        setState(() => _starts++);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _openSettings() {
+    _inSettings = true;
+    widget.openSettings();
+  }
+
+  @override
   Widget build(BuildContext context) => MobileScanner(
+    key: ValueKey(_starts),
     onDetect: (capture) {
-      if (qrText(capture) case final text?) onScan(text);
+      if (qrText(capture) case final text?) widget.onScan(text);
     },
     errorBuilder: (_, _) => SingleChildScrollView(
       child: Column(
@@ -59,7 +92,7 @@ class _Camera extends StatelessWidget {
         children: [
           const Text("optimg can't use the camera. Allow it in Settings."),
           FilledButton.tonal(
-            onPressed: openSettings,
+            onPressed: _openSettings,
             child: const Text('Open Settings'),
           ),
         ],
