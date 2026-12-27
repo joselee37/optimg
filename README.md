@@ -208,6 +208,8 @@ To keep your team out of your commits, don't choose it in Xcode. Write `DEVELOPM
 `apps/mobile/ios/Flutter/Signing.xcconfig`, which git ignores. Don't commit your own bundle identifier either: Xcode writes it
 to the project file, and `mise run test-ios` expects the original one.
 
+- [CONTRIBUTING.md](CONTRIBUTING.md): before you open a pull request
+- [SECURITY.md](SECURITY.md): how to report a security problem privately
 - [docs/protocol.md](docs/protocol.md): how the phone and the PC talk to each other
 - [docs/design.md](docs/design.md): decisions that protect the photos
 
