@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../messages.dart';
 import '../pc_connection.dart';
 import '../phone.dart';
+import '../photos.dart';
 
 typedef Scanner = Widget Function(void Function(String text) onScan);
 
@@ -81,6 +82,11 @@ class _PairScreenState extends State<PairScreen> {
                 ),
               ] else
                 AspectRatio(aspectRatio: 1, child: widget.scanner(_pair)),
+              if (isAndroid)
+                const TextButton(
+                  onPressed: ChannelPhotos.openPrivacyPolicy,
+                  child: Text('Privacy policy'),
+                ),
             ],
           ),
         ),

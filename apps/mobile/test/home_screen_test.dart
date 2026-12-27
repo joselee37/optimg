@@ -1175,6 +1175,36 @@ void main() {
       expect(find.text('Saved 2 items to the PC.'), findsOneWidget);
     });
 
+    testWidgets(
+      'the privacy policy opens from the menu and before a PC is connected',
+      (tester) async {
+        final calls = <String>[];
+        const channel = MethodChannel('optimg/photos');
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async {
+            calls.add(call.method);
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+        await launch(tester);
+        await tap(tester, find.byTooltip('Menu'));
+        await tapText(tester, 'Privacy policy');
+        expect(calls, ['openPrivacyPolicy']);
+
+        connection.paired = null;
+        await launch(tester);
+        await tapText(tester, 'Privacy policy');
+        expect(calls, ['openPrivacyPolicy', 'openPrivacyPolicy']);
+      },
+    );
+
     testWidgets('no text on the screens names an iPhone or its settings', (
       tester,
     ) async {
