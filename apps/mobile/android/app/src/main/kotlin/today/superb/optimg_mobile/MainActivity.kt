@@ -24,6 +24,10 @@ class MainActivity : FlutterActivity() {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
                     result.success(null)
                 }
+                "openPrivacyPolicy" -> {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY)))
+                    result.success(null)
+                }
                 "testQr" -> result.success(testQr())
                 else -> photos.onMethodCall(call, result)
             }
@@ -61,5 +65,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val PHOTO_ACCESS = 7101
+        const val PRIVACY_POLICY = "https://github.com/joselee37/optimg/blob/main/PRIVACY.md"
     }
 }

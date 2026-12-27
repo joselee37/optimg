@@ -181,6 +181,9 @@ class ChannelPhotos implements Photos {
 
   Future<void> openSettings() => _call<void>('openSettings');
 
+  static Future<void> openPrivacyPolicy() =>
+      _channel.invokeMethod<void>('openPrivacyPolicy');
+
   Future<String?> testQr() => _call<String>('testQr');
 
   static DateTime _time(Object? microseconds) =>

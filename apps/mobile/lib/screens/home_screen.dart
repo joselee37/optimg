@@ -325,6 +325,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: _pairAgain,
                 child: const Text('Connect another PC'),
               ),
+              if (isAndroid)
+                const PopupMenuItem(
+                  onTap: ChannelPhotos.openPrivacyPolicy,
+                  child: Text('Privacy policy'),
+                ),
             ],
           ),
         ],

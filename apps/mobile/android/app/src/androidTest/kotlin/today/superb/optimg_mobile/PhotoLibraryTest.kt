@@ -44,18 +44,22 @@ class PhotoLibraryTest {
 
     private fun listed(name: String) = library.list().any { library.files(it.id).single().name == name }
 
-    private fun insert(name: String, vararg flags: Pair<String, Int>) {
+    private fun insertUnfinished(name: String): Uri {
         val resolver = fixtures.context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
             put(MediaStore.MediaColumns.RELATIVE_PATH, Fixtures.RELATIVE_FOLDER)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)!!
         inserted += uri
         resolver.openOutputStream(uri)!!.use { it.write(fixtures.photo()) }
-        assertTrue(listed(name))
-        for ((column, value) in flags) resolver.update(uri, ContentValues().apply { put(column, value) }, null)
+        return uri
+    }
+
+    private fun mark(uri: Uri, column: String, value: Int) {
+        fixtures.context.contentResolver.update(uri, ContentValues().apply { put(column, value) }, null)
     }
 
     @Test
@@ -138,10 +142,12 @@ class PhotoLibraryTest {
 
     @Test
     fun theTrashAndUnfinishedFilesAreNotListed() {
-        insert("trashed.jpg", MediaStore.MediaColumns.IS_TRASHED to 1)
-        insert("pending.jpg", MediaStore.MediaColumns.IS_PENDING to 1)
-        assertFalse(listed("trashed.jpg"))
-        assertFalse(listed("pending.jpg"))
+        val photo = insertUnfinished("photo.jpg")
+        assertFalse(listed("photo.jpg"))
+        mark(photo, MediaStore.MediaColumns.IS_PENDING, 0)
+        assertTrue(listed("photo.jpg"))
+        mark(photo, MediaStore.MediaColumns.IS_TRASHED, 1)
+        assertFalse(listed("photo.jpg"))
     }
 
     @Test
