@@ -13,9 +13,20 @@ See it work in a [video of 89 seconds](https://cdn.jsdelivr.net/gh/joselee37/opt
 
 ## Set up
 
-Connect the phone and the PC to the same router. The apps aren't in the App Store or on Google Play: you install them from a
-computer, as described in [Install the iPhone app](#install-the-iphone-app) and
-[Install the Android app](#install-the-android-app).
+Install the app on the phone. Both apps are open tests that anyone can join:
+
+- **iPhone** with iOS 17 or later: install Apple's TestFlight app, then open the
+  [optimg test on TestFlight](https://testflight.apple.com/join/WjxcbBBh) on the iPhone.
+- **Android** 11 or later: open the [optimg test on Google Play](https://play.google.com/apps/testing/today.superb.optimg) on
+  the phone, join it, and install the app from there.
+
+An iPhone test version stops opening after 90 days at the latest. Update it in TestFlight, and **don't delete the app first**:
+its record of your photos would be lost.
+
+You can also install the app [from a Mac](#install-the-iphone-app-from-a-mac) or, on Android,
+[from a computer](#install-the-android-app-from-a-computer).
+
+Then connect the phone and the PC to the same router, and set up the PC:
 
 1. Install Python 3.11 or later from [python.org](https://www.python.org/downloads/). For Windows, the main button there
    downloads the Python install manager. If you use the standalone installer instead, let it add Python to your PATH.
@@ -129,7 +140,7 @@ Before you tap [optimg], choose what happens to **[Live Photo videos]**:
 Once you've started copying, don't start optimg without the new folder: it would save new originals only in the old one.
 Don't delete the old folder. If it's on another disk, it can serve as your second copy.
 
-## Install the iPhone app
+## Install the iPhone app from a Mac
 
 You need a Mac, an Apple account and an iPhone with iOS 17 or later.
 
@@ -164,7 +175,7 @@ With a free Apple account, the app stops opening after 7 days. Run the last comm
 **Don't delete the app first**, and don't use `flutter install`, which deletes it: the app's record of your photos would be
 lost.
 
-## Install the Android app
+## Install the Android app from a computer
 
 You need a Mac or a Linux computer and a phone with Android 11 or later.
 
