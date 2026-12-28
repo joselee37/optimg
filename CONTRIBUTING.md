@@ -10,5 +10,8 @@ A mistake in optimg can destroy photos for good. When something isn't certain, i
 - Run `mise run lint` and `mise run test`. GitHub runs them for your pull request too, and both must pass.
 - If you change the Swift or Kotlin code, also run `mise run test-ios` or `mise run test-android`, and say so in the pull
   request. GitHub doesn't run these. **`test-ios` replaces every photo in the simulator you give it.**
+  Give `test-android` the serial of an emulator that you keep for tests.
+- To keep your Apple team out of your commits, don't choose it in Xcode. Write `DEVELOPMENT_TEAM = <your team ID>` in
+  `apps/mobile/ios/Flutter/Signing.xcconfig`, which git ignores. Don't commit your own bundle identifier either.
 
 Your contribution is published under the [MIT license](LICENSE).
