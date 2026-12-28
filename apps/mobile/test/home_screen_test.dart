@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file/memory.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -48,7 +49,8 @@ void main() {
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('optimg_home_');
-    photos = FakePhotos(Directory('${temp.path}/phone'));
+    IOOverrides.global = _FilesInMemory();
+    photos = FakePhotos(Directory('/phone'));
     record = PhoneRecord.open(':memory:');
     pc = FakePc();
     connection = FakeConnection(pc)
@@ -60,14 +62,13 @@ void main() {
 
   tearDown(() {
     record.close();
+    IOOverrides.global = null;
     temp.deleteSync(recursive: true);
   });
 
   Future<void> wait(WidgetTester tester) async {
     for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 1)),
-      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
@@ -1326,6 +1327,16 @@ void main() {
     await tapText(tester, 'Camera');
     expect(find.text('Scan again'), findsOneWidget);
   });
+}
+
+base class _FilesInMemory extends IOOverrides {
+  final _files = MemoryFileSystem();
+
+  @override
+  File createFile(String path) => _files.file(path);
+
+  @override
+  Directory createDirectory(String path) => _files.directory(path);
 }
 
 class _LargePhotos extends FakePhotos {

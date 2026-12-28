@@ -19,6 +19,7 @@ dependencies:
 
 dev_dependencies:
   crypto: ^3.0.8
+  file: ^7.0.1
   flutter_test:
     sdk: flutter
 
